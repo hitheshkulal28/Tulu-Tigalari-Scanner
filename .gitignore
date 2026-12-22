@@ -1,0 +1,21 @@
+# Node / Vite
+webapp/node_modules/
+webapp/dist/
+webapp/.vite/
+*.local
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / Editor
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+
+# Optional: keep generated audit sheets tracked if you want visual diffs,
+# or ignore large raw captures until curated:
+# data/raw_photos/*.CR2
