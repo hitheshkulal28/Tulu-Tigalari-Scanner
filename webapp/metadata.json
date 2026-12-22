@@ -1,0 +1,6 @@
+{
+  "name": "Tulu-Tigalari Smart Scanner & Web Reader",
+  "description": "Optical manuscript scanner and archival web reader for Tulu-Tigalari scripts with transliteration, lexicon lookup, and pronunciation playback.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
