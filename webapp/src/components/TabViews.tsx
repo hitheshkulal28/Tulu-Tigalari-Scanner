@@ -1,7 +1,11 @@
 import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check, Copy, Volume2 } from 'lucide-react';
-import { MOCK_SCAN_RESPONSE, playMockPronunciation } from '../services/scanApi';
+import {
+  MOCK_SCAN_RESPONSE,
+  getWordTranslations,
+  playMockPronunciation,
+} from '../services/scanApi';
 import { ScannedWord } from '../types/scanner';
 
 const EQ_MINI_HEIGHTS = [0.5, 0.9, 0.65, 1.0, 0.7];
@@ -51,13 +55,17 @@ export const LexiconTab: React.FC = () => {
                 <th className="py-4 px-5">Script Form</th>
                 <th className="py-4 px-5">Transliteration</th>
                 <th className="py-4 px-5">IPA</th>
-                <th className="py-4 px-5">English Meaning</th>
+                <th className="py-4 px-5">English</th>
+                <th className="py-4 px-5">Kannada</th>
+                <th className="py-4 px-5">Malayalam</th>
+                <th className="py-4 px-5">Tulu</th>
                 <th className="py-4 px-5 text-right">Pronunciation</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/10 text-sm">
               {MOCK_SCAN_RESPONSE.words.map((word, index) => {
                 const isPlaying = playingId === word.id;
+                const t = getWordTranslations(word);
                 return (
                   <motion.tr
                     key={word.id}
@@ -85,7 +93,25 @@ export const LexiconTab: React.FC = () => {
                     </td>
                     <td className="py-4 px-5 font-mono text-xs text-slate-300">{word.ipa}</td>
                     <td className="py-4 px-5 font-medium text-amber-200 capitalize">
-                      {word.englishMeaning}
+                      {t.english}
+                    </td>
+                    <td
+                      className="py-4 px-5 text-lg font-medium text-cyan-200"
+                      style={{ fontFamily: 'var(--font-script)' }}
+                    >
+                      {t.kannada}
+                    </td>
+                    <td
+                      className="py-4 px-5 text-lg font-medium text-indigo-200"
+                      style={{ fontFamily: 'var(--font-script)' }}
+                    >
+                      {t.malayalam}
+                    </td>
+                    <td
+                      className="py-4 px-5 text-lg font-medium text-emerald-200"
+                      style={{ fontFamily: 'var(--font-script)' }}
+                    >
+                      {t.tulu}
                     </td>
                     <td className="py-4 px-5 text-right">
                       <div className="inline-flex items-center gap-3">

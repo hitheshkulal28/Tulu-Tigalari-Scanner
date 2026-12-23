@@ -38,6 +38,12 @@ export const MOCK_SCAN_RESPONSE: ScanResponse = {
       transliteration: 'nīr',
       ipa: '/niːɾɯ/',
       englishMeaning: 'water',
+      translations: {
+        english: 'water',
+        kannada: 'ನೀರು',
+        malayalam: 'വെള്ളം',
+        tulu: 'ನೀರ್',
+      },
       lexicalCategory: 'Noun · ಸೊತ್ತಪುದರ್',
       usageNote:
         'Terminates with the characteristic unrounded half-u (kuṭru ugāro) marked with virāma in Nēro Tuḷu orthography.',
@@ -55,6 +61,12 @@ export const MOCK_SCAN_RESPONSE: ScanResponse = {
       transliteration: 'ill',
       ipa: '/ilːɯ/',
       englishMeaning: 'house',
+      translations: {
+        english: 'house',
+        kannada: 'ಮನೆ',
+        malayalam: 'വീട്',
+        tulu: 'ಇಲ್ಲ್',
+      },
       lexicalCategory: 'Noun · ಸೊತ್ತಪುದರ್',
       usageNote:
         'Geminated lateral consonant with word-final half-u; preserves the original Dravidian root meaning home or homestead.',
@@ -72,6 +84,12 @@ export const MOCK_SCAN_RESPONSE: ScanResponse = {
       transliteration: 'ūru',
       ipa: '/uːɾu/',
       englishMeaning: 'town',
+      translations: {
+        english: 'town',
+        kannada: 'ಊರು',
+        malayalam: 'പട്ടണം',
+        tulu: 'ಊರು',
+      },
       lexicalCategory: 'Noun · ಸೊತ್ತಪುದರ್',
       usageNote:
         'Long initial rounded vowel harmonizes the final syllable to a full rounded -u vowel.',
@@ -82,6 +100,15 @@ export const MOCK_SCAN_RESPONSE: ScanResponse = {
     },
   ],
 };
+
+export function getWordTranslations(word: ScannedWord) {
+  return {
+    english: word.translations?.english ?? word.englishMeaning,
+    kannada: word.translations?.kannada ?? word.kannadaOrthography,
+    malayalam: word.translations?.malayalam ?? '—',
+    tulu: word.translations?.tulu ?? word.kannadaOrthography,
+  };
+}
 
 /**
  * Simulated API call to `/scan`.

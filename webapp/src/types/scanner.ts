@@ -7,6 +7,13 @@ export interface BoundingBox {
   height: number;
 }
 
+export interface WordTranslations {
+  english: string;
+  kannada: string;
+  malayalam: string;
+  tulu: string;
+}
+
 export interface ScannedWord {
   id: string;
   indexLabel: string;
@@ -16,6 +23,7 @@ export interface ScannedWord {
   transliteration: string;
   ipa: string;
   englishMeaning: string;
+  translations?: WordTranslations;
   lexicalCategory: string;
   usageNote: string;
   confidence: number;

@@ -3,7 +3,7 @@
 @theme {
   --font-serif: "Cormorant Garamond", "Noto Serif Kannada", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", "Noto Serif Kannada", system-ui, sans-serif;
-  --font-script: "Noto Serif Kannada", "Cormorant Garamond", serif;
+  --font-script: "Noto Serif Kannada", "Noto Serif Malayalam", "Cormorant Garamond", serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 

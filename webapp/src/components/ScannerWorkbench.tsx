@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import {
   SAMPLE_MANUSCRIPTS,
+  getWordTranslations,
   playMockPronunciation,
   scanManuscriptImage,
 } from '../services/scanApi';
@@ -478,6 +479,7 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                       scanResult &&
                       scanResult.words.map((word) => {
                         const isFocused = word.id === activeWord?.id;
+                        const t = getWordTranslations(word);
                         return (
                           <motion.button
                             key={word.id}
@@ -492,7 +494,7 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                               width: `${word.boundingBox.width}%`,
                               height: `${word.boundingBox.height}%`,
                             }}
-                            aria-label={`Select detected word ${word.transliteration}`}
+                            aria-label={`Select detected word ${word.transliteration} (${t.english})`}
                             className={`group/bbox absolute rounded-lg transition-all duration-200 focus-visible:outline-2 focus-visible:outline-cyan-300 ${
                               isFocused
                                 ? 'border-2 border-cyan-300 bg-cyan-400/20 shadow-[0_0_24px_rgba(34,211,238,0.6)]'
@@ -506,7 +508,8 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                                   : 'opacity-0 group-hover/bbox:opacity-100 bg-[#07090e]/90 text-cyan-200 border border-cyan-400/30'
                               }`}
                             >
-                              {word.indexLabel} · {word.transliteration}
+                              {word.indexLabel} · {word.transliteration} · {t.english} / {t.kannada} /{' '}
+                              {t.malayalam} / {t.tulu}
                             </span>
                           </motion.button>
                         );
@@ -680,10 +683,11 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                 </div>
                 <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
                   <p className="text-xs font-semibold text-indigo-200">
-                    02 · Transliteration & Gloss
+                    02 · Transliteration & 4-Language Gloss
                   </p>
                   <p className="text-xs text-slate-400 mt-1">
-                    ISO 15919 diacritics, IPA pronunciation, and English semantic definition.
+                    ISO 15919 diacritics, IPA pronunciation, and English, Kannada, Malayalam & Tulu
+                    translations.
                   </p>
                 </div>
                 <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
@@ -709,9 +713,10 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                   </span>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   {scanResult.words.map((word, index) => {
                     const isActive = word.id === activeWord.id;
+                    const t = getWordTranslations(word);
                     return (
                       <motion.button
                         key={word.id}
@@ -741,9 +746,12 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                         <p className="font-serif text-xl font-semibold text-white mt-1 truncate">
                           {word.transliteration}
                         </p>
-                        <p className="text-xs text-slate-300 capitalize truncate">
-                          {word.englishMeaning}
-                        </p>
+                        <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px] leading-tight">
+                          <span className="text-amber-200 truncate capitalize">EN: {t.english}</span>
+                          <span className="text-cyan-200 truncate">KN: {t.kannada}</span>
+                          <span className="text-indigo-200 truncate">ML: {t.malayalam}</span>
+                          <span className="text-emerald-200 truncate">TUL: {t.tulu}</span>
+                        </div>
                       </motion.button>
                     );
                   })}
@@ -772,27 +780,60 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                       codepoints={activeWord.tigalariCodepoints}
                     />
 
-                    <div className="grid grid-cols-2 gap-5 mt-5 pb-5 border-b border-white/10">
-                      <div>
-                        <p className="text-[11px] font-medium uppercase tracking-widest text-slate-400">
-                          Transliteration
-                        </p>
-                        <p className="font-serif text-4xl font-semibold text-white mt-1">
-                          {activeWord.transliteration}
-                        </p>
-                        <p className="text-xs font-mono text-cyan-300/90 mt-1">
-                          IPA {activeWord.ipa}
-                        </p>
+                    <div className="mt-5 pb-5 border-b border-white/10 space-y-4">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <div>
+                          <p className="text-[11px] font-medium uppercase tracking-widest text-slate-400">
+                            Transliteration
+                          </p>
+                          <p className="font-serif text-4xl font-semibold text-white mt-1">
+                            {activeWord.transliteration}
+                          </p>
+                        </div>
+                        <div className="text-left sm:text-right">
+                          <p className="text-xs font-mono text-cyan-300/90">
+                            IPA {activeWord.ipa}
+                          </p>
+                          <p className="text-xs text-slate-400 mt-1">{activeWord.lexicalCategory}</p>
+                        </div>
                       </div>
 
+                      {/* 4-Language Translation Grid */}
                       <div>
-                        <p className="text-[11px] font-medium uppercase tracking-widest text-slate-400">
-                          English Meaning
+                        <p className="text-[11px] font-medium uppercase tracking-widest text-slate-400 mb-2">
+                          4-Language Translations
                         </p>
-                        <p className="font-serif text-4xl font-semibold text-amber-200 mt-1 capitalize">
-                          {activeWord.englishMeaning}
-                        </p>
-                        <p className="text-xs text-slate-400 mt-1">{activeWord.lexicalCategory}</p>
+                        {(() => {
+                          const t = getWordTranslations(activeWord);
+                          const items = [
+                            { lang: 'English', value: t.english, color: 'text-amber-200', capitalize: true },
+                            { lang: 'Kannada · ಕನ್ನಡ', value: t.kannada, color: 'text-cyan-200', script: true },
+                            { lang: 'Malayalam · മലയാളം', value: t.malayalam, color: 'text-indigo-200', script: true },
+                            { lang: 'Tulu · ತುಳು', value: t.tulu, color: 'text-emerald-200', script: true },
+                          ];
+                          return (
+                            <div className="grid grid-cols-2 gap-2.5">
+                              {items.map((item) => (
+                                <div
+                                  key={item.lang}
+                                  className="px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/10"
+                                >
+                                  <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                                    {item.lang}
+                                  </p>
+                                  <p
+                                    className={`text-lg font-semibold mt-0.5 ${item.color} ${
+                                      item.capitalize ? 'capitalize' : ''
+                                    }`}
+                                    style={item.script ? { fontFamily: 'var(--font-script)' } : undefined}
+                                  >
+                                    {item.value}
+                                  </p>
+                                </div>
+                              ))}
+                            </div>
+                          );
+                        })()}
                       </div>
                     </div>
 
