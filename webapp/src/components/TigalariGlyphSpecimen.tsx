@@ -6,6 +6,8 @@ interface TigalariGlyphSpecimenProps {
   kannadaOrthography: string;
   transliteration: string;
   codepoints: string;
+  placeholderLabel?: string;
+  codepointsLabel?: string;
 }
 
 /**
@@ -17,6 +19,8 @@ export const TigalariGlyphSpecimen: React.FC<TigalariGlyphSpecimenProps> = ({
   kannadaOrthography,
   transliteration,
   codepoints,
+  placeholderLabel = 'Detected Script Placeholder',
+  codepointsLabel = 'Tigalari Codepoints',
 }) => {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-black/30 border border-white/10">
@@ -83,7 +87,7 @@ export const TigalariGlyphSpecimen: React.FC<TigalariGlyphSpecimenProps> = ({
 
         <div>
           <p className="text-[11px] font-medium tracking-widest uppercase text-slate-400">
-            Detected Script Placeholder
+            {placeholderLabel}
           </p>
           <p
             className="text-3xl sm:text-4xl font-semibold text-white mt-1 tracking-normal"
@@ -95,7 +99,7 @@ export const TigalariGlyphSpecimen: React.FC<TigalariGlyphSpecimenProps> = ({
       </div>
 
       <div className="text-left sm:text-right">
-        <p className="text-xs text-slate-400">Tigalari Codepoints</p>
+        <p className="text-xs text-slate-400">{codepointsLabel}</p>
         <p className="text-xs font-mono tabular-nums text-cyan-300/90 mt-1">{codepoints}</p>
       </div>
     </div>

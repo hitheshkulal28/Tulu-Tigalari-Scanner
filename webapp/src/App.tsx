@@ -5,25 +5,25 @@
 
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { LanguageSelector } from './components/LanguageSelector';
 import { ObsidianBackdrop } from './components/ObsidianBackdrop';
 import { ScannerWorkbench } from './components/ScannerWorkbench';
 import { ApiSpecTab, LexiconTab, ScriptGuideTab } from './components/TabViews';
+import { UI_TRANSLATIONS } from './i18n/translations';
 import { TranslationLanguage } from './types/scanner';
 
 type ActiveTab = 'scanner' | 'lexicon' | 'guide' | 'api';
 
-const NAV_TABS: { id: ActiveTab; label: string }[] = [
-  { id: 'scanner', label: 'Scanner' },
-  { id: 'lexicon', label: 'Lexicon' },
-  { id: 'guide', label: 'Script Guide' },
-  { id: 'api', label: 'API Spec' },
-];
+const NAV_TAB_IDS: ActiveTab[] = ['scanner', 'lexicon', 'guide', 'api'];
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('scanner');
   const [selectedSampleId, setSelectedSampleId] = useState<string | null>('palm-leaf');
   const [selectedLanguage, setSelectedLanguage] = useState<TranslationLanguage>('english');
   const [externalSampleTrigger, setExternalSampleTrigger] = useState(0);
+
+  const ui = UI_TRANSLATIONS[selectedLanguage];
+  const navTabs = NAV_TAB_IDS.map((id) => ({ id, label: ui.nav[id] }));
 
   const handleLoadSampleFolio = () => {
     setActiveTab('scanner');
@@ -43,7 +43,7 @@ export default function App() {
             onClick={() => setActiveTab('scanner')}
             className="font-serif text-xl sm:text-2xl font-semibold tracking-tight text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-cyan-400 rounded"
           >
-            Tigalari Reader
+            {ui.brandTitle}
           </button>
 
           {/* Zone 2: Floating Magnetic Pill Navbar with shared layoutId */}
@@ -51,7 +51,7 @@ export default function App() {
             aria-label="Primary navigation"
             className="hidden md:flex items-center gap-1 p-1.5 rounded-full bg-white/[0.05] backdrop-blur-2xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.45)]"
           >
-            {NAV_TABS.map((tab) => {
+            {navTabs.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
                 <motion.button
@@ -86,9 +86,19 @@ export default function App() {
               onClick={handleLoadSampleFolio}
               className="px-4 py-2 text-xs font-semibold text-cyan-100 bg-cyan-400/15 border border-cyan-400/35 rounded-full backdrop-blur-xl hover:bg-cyan-400/25 transition-colors whitespace-nowrap shrink-0 shadow-[0_0_20px_rgba(34,211,238,0.16)] focus-visible:outline-2 focus-visible:outline-cyan-300"
             >
-              Load Sample Folio
+              {ui.loadSampleFolio}
             </motion.button>
           </div>
+        </div>
+
+        {/* Global Website Language Switcher Bar */}
+        <div className="max-w-6xl mx-auto mt-3 flex justify-center md:justify-end">
+          <LanguageSelector
+            selectedLanguage={selectedLanguage}
+            onSelectLanguage={setSelectedLanguage}
+            layoutGroupId="global-lang-pill"
+            label={ui.translateLabel}
+          />
         </div>
 
         {/* Mobile Compact Pill Bar */}
@@ -96,7 +106,7 @@ export default function App() {
           aria-label="Mobile navigation"
           className="md:hidden mt-3 flex items-center justify-center gap-1 p-1 rounded-full bg-white/[0.05] backdrop-blur-2xl border border-white/10 shadow-xl overflow-x-auto"
         >
-          {NAV_TABS.map((tab) => {
+          {navTabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
               <button
@@ -146,19 +156,17 @@ export default function App() {
                 onSelectLanguage={setSelectedLanguage}
               />
             )}
-            {activeTab === 'guide' && <ScriptGuideTab />}
-            {activeTab === 'api' && <ApiSpecTab />}
+            {activeTab === 'guide' && <ScriptGuideTab selectedLanguage={selectedLanguage} />}
+            {activeTab === 'api' && <ApiSpecTab selectedLanguage={selectedLanguage} />}
           </motion.div>
         </AnimatePresence>
       </main>
 
       <footer className="border-t border-white/10 py-6 bg-black/25 backdrop-blur-xl">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-400">
-          <p>
-            Tulu-Tigalari Smart Scanner & Web Reader · Coastal Karnataka Manuscript Preservation
-          </p>
+          <p>{ui.footerText}</p>
           <div className="flex items-center gap-5">
-            {NAV_TABS.map((tab) => (
+            {navTabs.map((tab) => (
               <button
                 key={tab.id}
                 type="button"

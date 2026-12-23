@@ -17,8 +17,9 @@ import {
   playMockPronunciation,
   scanManuscriptImage,
 } from '../services/scanApi';
+import { UI_TRANSLATIONS } from '../i18n/translations';
 import { CaptureMode, ScanResponse, ScannedWord, TranslationLanguage } from '../types/scanner';
-import { LANGUAGE_OPTIONS, LanguageSelector } from './LanguageSelector';
+import { LANGUAGE_OPTIONS } from './LanguageSelector';
 import { TigalariGlyphSpecimen } from './TigalariGlyphSpecimen';
 
 interface ScannerWorkbenchProps {
@@ -29,12 +30,6 @@ interface ScannerWorkbenchProps {
   externalSampleTrigger: number;
 }
 
-const SCAN_PIPELINE_STEPS = [
-  'Deskewing...',
-  'Binarizing...',
-  'Matching Tigalari glyphs...',
-];
-
 const EQ_BAR_HEIGHTS = [0.45, 0.85, 0.62, 1.0, 0.72, 0.92, 0.55, 0.88, 0.68, 0.95, 0.58, 0.76];
 
 export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
@@ -44,6 +39,8 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
   onSelectLanguage,
   externalSampleTrigger,
 }) => {
+  const ui = UI_TRANSLATIONS[selectedLanguage];
+  const tScan = ui.scanner;
   const [captureMode, setCaptureMode] = useState<CaptureMode>('upload');
   const [previewUrl, setPreviewUrl] = useState<string>(SAMPLE_MANUSCRIPTS[0].imageUrl);
   const [imageLabel, setImageLabel] = useState<string>(SAMPLE_MANUSCRIPTS[0].title);
@@ -124,9 +121,7 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
   const startCamera = async () => {
     setCameraError(null);
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setCameraError(
-        'Camera capture is unavailable in this browser context. Upload an image or choose an archival folio below.'
-      );
+      setCameraError(tScan.cameraUnavailable);
       return;
     }
 
@@ -140,13 +135,11 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
       requestAnimationFrame(() => {
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
-          videoRef.current.play().catch(() => { });
+          videoRef.current.play().catch(() => {});
         }
       });
     } catch {
-      setCameraError(
-        'Camera permission was denied or no camera device was found. You can upload an image or pick a specimen folio.'
-      );
+      setCameraError(tScan.cameraDenied);
       setCameraActive(false);
     }
   };
@@ -188,7 +181,7 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
 
   const handleFileSelection = (file: File) => {
     if (!file.type.startsWith('image/')) {
-      setScanError('Please select a valid image file (PNG, JPG, or WEBP).');
+      setScanError(tScan.errorInvalidFile);
       return;
     }
     const reader = new FileReader();
@@ -236,7 +229,7 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
 
   const handleRunScan = async () => {
     if (!previewUrl) {
-      setScanError('Upload an image, capture a camera frame, or select a sample folio first.');
+      setScanError(tScan.errorNoPreview);
       return;
     }
 
@@ -251,7 +244,7 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
         setActiveWordId(response.words[0].id);
       }
     } catch {
-      setScanError('Unable to complete manuscript scan. Please retry.');
+      setScanError(tScan.errorScanFailed);
     } finally {
       setIsScanning(false);
     }
@@ -279,35 +272,29 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
 
   return (
     <div className="space-y-8">
-      {/* Sleek Hero Intro + Stylish Translation Language Selector */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+      {/* Sleek Hero Intro */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="max-w-2xl">
           <p className="text-xs font-medium tracking-widest uppercase text-cyan-300/80">
-            Coastal Karnataka Epigraphy · Tigalari-Grantha OCR
+            {tScan.eyebrow}
           </p>
           <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-white tracking-tight mt-2 [text-wrap:balance]">
-            Tulu-Tigalari Smart Scanner & Web Reader
+            {tScan.title}
           </h1>
           <p className="text-sm sm:text-base text-slate-300/90 leading-relaxed mt-3">
-            Capture or upload palm-leaf manuscripts and laterite stone inscriptions to isolate
-            Tigalari script clusters, Mangaluru transliterations, and spoken audio readings.
+            {tScan.subtitle}
           </p>
         </div>
 
-        <div className="flex flex-col items-start lg:items-end gap-2.5 shrink-0">
-          <LanguageSelector
-            selectedLanguage={selectedLanguage}
-            onSelectLanguage={onSelectLanguage}
-            layoutGroupId="scanner-lang-pill"
-          />
-          {scanResult && (
-            <div className="flex items-center gap-3 text-xs font-mono tabular-nums text-slate-300">
-              <span>{scanResult.words.length} tokens matched</span>
-              <span aria-hidden="true">·</span>
-              <span className="text-cyan-300">{scanResult.processingTimeMs} ms</span>
-            </div>
-          )}
-        </div>
+        {scanResult && (
+          <div className="flex items-center gap-3 text-xs font-mono tabular-nums text-slate-300 shrink-0">
+            <span>
+              {scanResult.words.length} {tScan.tokensMatched}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="text-cyan-300">{scanResult.processingTimeMs} ms</span>
+          </div>
+        )}
       </div>
 
       {/* Asymmetric Bento-Grid Workbench */}
@@ -317,10 +304,8 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
           {/* Top Stage Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
             <div>
-              <h2 className="font-serif text-2xl font-semibold text-white">Optical Stage</h2>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Upload image or stream live camera feed
-              </p>
+              <h2 className="font-serif text-2xl font-semibold text-white">{tScan.opticalStage}</h2>
+              <p className="text-xs text-slate-400 mt-0.5">{tScan.opticalStageSub}</p>
             </div>
 
             <div
@@ -339,7 +324,7 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                   }`}
               >
                 <Upload className="w-3.5 h-3.5" />
-                <span>Upload Image</span>
+                <span>{tScan.uploadImage}</span>
               </button>
               <button
                 type="button"
@@ -352,7 +337,7 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                   }`}
               >
                 <Camera className="w-3.5 h-3.5" />
-                <span>Live Camera</span>
+                <span>{tScan.liveCamera}</span>
               </button>
             </div>
           </div>
@@ -371,7 +356,7 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                         className="mt-4 inline-flex items-center gap-2 px-4 py-2 text-xs font-medium bg-white/15 text-white border border-white/15 rounded-lg hover:bg-white/25 transition-colors whitespace-nowrap shrink-0"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
-                        <span>Retry Camera</span>
+                        <span>{tScan.retryCamera}</span>
                       </button>
                     </div>
                   ) : (
@@ -397,7 +382,7 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                     onClick={() => handleModeSwitch('upload')}
                     className="px-4 py-2.5 text-xs font-medium text-slate-300 border border-white/10 rounded-xl hover:bg-white/10 transition-colors whitespace-nowrap shrink-0"
                   >
-                    Cancel
+                    {tScan.cancel}
                   </button>
                   <button
                     type="button"
@@ -406,7 +391,7 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                     className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-slate-950 bg-cyan-300 rounded-xl hover:bg-cyan-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0"
                   >
                     <Square className="w-4 h-4" />
-                    <span>Capture Frame</span>
+                    <span>{tScan.captureFrame}</span>
                   </button>
                 </div>
               </div>
@@ -467,14 +452,14 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                               <Loader2 className="w-3.5 h-3.5 text-cyan-300 animate-spin shrink-0" />
                               <AnimatePresence mode="wait">
                                 <motion.span
-                                  key={SCAN_PIPELINE_STEPS[scanStepIndex]}
+                                  key={tScan.pipelineSteps[scanStepIndex]}
                                   initial={{ opacity: 0, y: 4 }}
                                   animate={{ opacity: 1, y: 0 }}
                                   exit={{ opacity: 0, y: -4 }}
                                   transition={{ duration: 0.18 }}
                                   className="text-xs font-mono text-cyan-100 whitespace-nowrap"
                                 >
-                                  {SCAN_PIPELINE_STEPS[scanStepIndex]}
+                                  {tScan.pipelineSteps[scanStepIndex]}
                                 </motion.span>
                               </AnimatePresence>
                             </div>
@@ -555,12 +540,8 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                       }`}
                   >
                     <Upload className="w-7 h-7 text-cyan-300 mb-3" />
-                    <p className="text-sm font-medium text-white">
-                      Drop a manuscript photograph here, or browse files
-                    </p>
-                    <p className="text-xs text-slate-400 mt-1">
-                      Supports PNG, JPG, and WEBP palm-leaf or stone inscription scans
-                    </p>
+                    <p className="text-sm font-medium text-white">{tScan.dropPrompt}</p>
+                    <p className="text-xs text-slate-400 mt-1">{tScan.dropSub}</p>
                   </div>
                 )}
 
@@ -580,14 +561,14 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
 
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                   <span className="truncate max-w-[280px]">
-                    {imageLabel ? `Loaded: ${imageLabel}` : 'No manuscript loaded'}
+                    {imageLabel ? `${tScan.loadedPrefix} ${imageLabel}` : tScan.noManuscript}
                   </span>
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     className="font-medium text-cyan-300 hover:text-cyan-200 hover:underline whitespace-nowrap shrink-0"
                   >
-                    Choose different file
+                    {tScan.chooseDifferentFile}
                   </button>
                 </div>
               </div>
@@ -596,12 +577,13 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
             {/* Quick Specimen Presets */}
             <div className="mt-5 pt-4 border-t border-white/10">
               <p className="text-xs font-medium text-slate-400 mb-2.5">
-                Archival Specimens for Quick Testing
+                {tScan.archivalSpecimens}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {SAMPLE_MANUSCRIPTS.map((sample) => {
                   const isSelected =
                     previewUrl === sample.imageUrl || selectedSampleId === sample.id;
+                  const localizedSample = ui.samples[sample.id];
                   return (
                     <button
                       key={sample.id}
@@ -614,13 +596,17 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                     >
                       <img
                         src={sample.imageUrl}
-                        alt={sample.title}
+                        alt={localizedSample?.title ?? sample.title}
                         referrerPolicy="no-referrer"
                         className="w-14 h-10 rounded-lg object-cover shrink-0 border border-white/15"
                       />
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-white truncate">{sample.title}</p>
-                        <p className="text-[11px] text-slate-400 truncate">{sample.century}</p>
+                        <p className="text-xs font-semibold text-white truncate">
+                          {localizedSample?.title ?? sample.title}
+                        </p>
+                        <p className="text-[11px] text-slate-400 truncate">
+                          {localizedSample?.century ?? sample.century}
+                        </p>
                       </div>
                     </button>
                   );
@@ -647,12 +633,12 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                 {isScanning ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Scanning Manuscript...</span>
+                    <span>{tScan.scanningManuscript}</span>
                   </>
                 ) : (
                   <>
                     <ScanLine className="w-4 h-4" />
-                    <span>Scan Manuscript</span>
+                    <span>{tScan.scanManuscript}</span>
                   </>
                 )}
               </motion.button>
@@ -666,41 +652,30 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
             <div className="flex-1 flex flex-col justify-between bg-white/[0.04] backdrop-blur-2xl border border-white/10 hover:border-white/20 transition-colors shadow-2xl rounded-2xl p-6">
               <div>
                 <p className="text-xs font-medium tracking-widest uppercase text-slate-400">
-                  Optical Output Stack
+                  {tScan.outputStackEyebrow}
                 </p>
                 <h2 className="font-serif text-2xl font-semibold text-white mt-1">
-                  Awaiting Manuscript Scan
+                  {tScan.awaitingTitle}
                 </h2>
                 <p className="text-sm text-slate-300/85 leading-relaxed mt-3">
-                  Load a palm-leaf folio or stone inscription on the left and trigger{' '}
-                  <span className="text-cyan-300 font-medium">Scan Manuscript</span> to illuminate
-                  word regions, script glyphs, and spoken audio playback.
+                  {tScan.awaitingBodyPrefix}{' '}
+                  <span className="text-cyan-300 font-medium">{tScan.scanManuscript}</span>{' '}
+                  {tScan.awaitingBodySuffix}
                 </p>
               </div>
 
               <div className="space-y-3 mt-8">
                 <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
-                  <p className="text-xs font-semibold text-cyan-200">01 · Tigalari Glyph Cluster</p>
-                  <p className="text-xs text-slate-400 mt-1">
-                    Vector script specimen paired with Nēro Tuḷu Kannada-script orthography.
-                  </p>
+                  <p className="text-xs font-semibold text-cyan-200">{tScan.step1Title}</p>
+                  <p className="text-xs text-slate-400 mt-1">{tScan.step1Desc}</p>
                 </div>
                 <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
-                  <p className="text-xs font-semibold text-indigo-200">
-                    02 · Transliteration & 4-Language Gloss
-                  </p>
-                  <p className="text-xs text-slate-400 mt-1">
-                    ISO 15919 diacritics, IPA pronunciation, and English, Kannada, Malayalam & Tulu
-                    translations.
-                  </p>
+                  <p className="text-xs font-semibold text-indigo-200">{tScan.step2Title}</p>
+                  <p className="text-xs text-slate-400 mt-1">{tScan.step2Desc}</p>
                 </div>
                 <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
-                  <p className="text-xs font-semibold text-amber-200">
-                    03 · Acoustic Reader & Equalizer
-                  </p>
-                  <p className="text-xs text-slate-400 mt-1">
-                    Interactive audio playback with live frequency bar animation.
-                  </p>
+                  <p className="text-xs font-semibold text-amber-200">{tScan.step3Title}</p>
+                  <p className="text-xs text-slate-400 mt-1">{tScan.step3Desc}</p>
                 </div>
               </div>
             </div>
@@ -710,7 +685,7 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
               <div className="bg-white/[0.04] backdrop-blur-2xl border border-white/10 hover:border-white/20 transition-colors shadow-2xl rounded-2xl p-4">
                 <div className="flex items-center justify-between mb-3 px-1">
                   <span className="text-xs font-medium tracking-wider uppercase text-slate-400">
-                    Detected Tokens
+                    {tScan.detectedTokens}
                   </span>
                   <span className="text-xs font-mono text-cyan-300/90">
                     {scanResult.variant.split('(')[0].trim()}
@@ -805,6 +780,8 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                       kannadaOrthography={activeWord.kannadaOrthography}
                       transliteration={activeWord.transliteration}
                       codepoints={activeWord.tigalariCodepoints}
+                      placeholderLabel={tScan.detectedScriptPlaceholder}
+                      codepointsLabel={tScan.tigalariCodepoints}
                     />
 
                     <div className="mt-5 pb-5 border-b border-white/10 space-y-4">
@@ -813,12 +790,13 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                         const activeLangMeta =
                           LANGUAGE_OPTIONS.find((opt) => opt.id === selectedLanguage) ??
                           LANGUAGE_OPTIONS[0];
+                        const localizedNote = ui.wordNotes[activeWord.id];
                         return (
                           <>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                               <div>
                                 <p className="text-[11px] font-medium uppercase tracking-widest text-slate-400">
-                                  Transliteration
+                                  {tScan.transliteration}
                                 </p>
                                 <p className="font-serif text-4xl font-semibold text-white mt-1">
                                   {activeWord.transliteration}
@@ -830,7 +808,7 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
 
                               <div>
                                 <p className="text-[11px] font-medium uppercase tracking-widest text-slate-400">
-                                  {activeLangMeta.label} Translation
+                                  {tScan.translationHeading}
                                 </p>
                                 <AnimatePresence mode="wait">
                                   <motion.p
@@ -852,7 +830,7 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                                   </motion.p>
                                 </AnimatePresence>
                                 <p className="text-xs text-slate-400 mt-1">
-                                  {activeWord.lexicalCategory}
+                                  {localizedNote?.lexicalCategory ?? activeWord.lexicalCategory}
                                 </p>
                               </div>
                             </div>
@@ -860,7 +838,7 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                             {/* Interactive 4-Language Selector Grid */}
                             <div>
                               <p className="text-[11px] font-medium uppercase tracking-widest text-slate-400 mb-2">
-                                Select Translation Language
+                                {tScan.selectLanguageLabel}
                               </p>
                               <div className="grid grid-cols-2 gap-2.5">
                                 {LANGUAGE_OPTIONS.map((opt) => {
@@ -909,9 +887,11 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                     </div>
 
                     <div className="mt-4">
-                      <p className="text-xs font-medium text-slate-400">Phonological Context</p>
+                      <p className="text-xs font-medium text-slate-400">
+                        {tScan.phonologicalContext}
+                      </p>
                       <p className="text-sm text-slate-300 leading-relaxed mt-1">
-                        {activeWord.usageNote}
+                        {ui.wordNotes[activeWord.id]?.usageNote ?? activeWord.usageNote}
                       </p>
                     </div>
                   </motion.div>
@@ -937,8 +917,8 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                     <Volume2 className="w-4 h-4" />
                     <span>
                       {playingWordId === activeWord.id
-                        ? `Playing "${activeWord.transliteration}"`
-                        : `Play Audio · "${activeWord.transliteration}"`}
+                        ? `${tScan.playingPrefix} "${activeWord.transliteration}"`
+                        : `${tScan.playAudioPrefix} · "${activeWord.transliteration}"`}
                     </span>
                   </button>
 

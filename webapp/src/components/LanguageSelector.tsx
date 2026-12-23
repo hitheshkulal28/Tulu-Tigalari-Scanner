@@ -55,22 +55,24 @@ interface LanguageSelectorProps {
   selectedLanguage: TranslationLanguage;
   onSelectLanguage: (lang: TranslationLanguage) => void;
   layoutGroupId?: string;
+  label?: string;
 }
 
 export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
   selectedLanguage,
   onSelectLanguage,
   layoutGroupId = 'translation-lang-pill',
+  label = 'Language',
 }) => {
   return (
     <div
       className="inline-flex flex-wrap items-center gap-1 p-1.5 rounded-2xl sm:rounded-full bg-white/[0.04] backdrop-blur-2xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
       role="radiogroup"
-      aria-label="Select translation language"
+      aria-label="Select website language"
     >
       <span className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
         <Languages className="w-3.5 h-3.5 text-cyan-300" />
-        <span className="hidden sm:inline">Translate</span>
+        <span className="hidden sm:inline">{label}</span>
       </span>
 
       {LANGUAGE_OPTIONS.map((option) => {

@@ -1,13 +1,14 @@
 import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check, Copy, Volume2 } from 'lucide-react';
+import { UI_TRANSLATIONS } from '../i18n/translations';
 import {
   MOCK_SCAN_RESPONSE,
   getWordTranslations,
   playMockPronunciation,
 } from '../services/scanApi';
 import { ScannedWord, TranslationLanguage } from '../types/scanner';
-import { LANGUAGE_OPTIONS, LanguageSelector } from './LanguageSelector';
+import { LANGUAGE_OPTIONS } from './LanguageSelector';
 
 const EQ_MINI_HEIGHTS = [0.5, 0.9, 0.65, 1.0, 0.7];
 
@@ -20,6 +21,7 @@ export const LexiconTab: React.FC<LexiconTabProps> = ({
   selectedLanguage,
   onSelectLanguage,
 }) => {
+  const ui = UI_TRANSLATIONS[selectedLanguage].lexicon;
   const [playingId, setPlayingId] = useState<string | null>(null);
   const stopAudioRef = useRef<(() => void) | null>(null);
 
@@ -40,24 +42,20 @@ export const LexiconTab: React.FC<LexiconTabProps> = ({
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <p className="text-xs font-medium tracking-widest uppercase text-cyan-300/80">
-            Reference Corpus · Nēro Tuḷu Orthography
+            {ui.eyebrow}
           </p>
           <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-white mt-1.5">
-            Mangaluru Tulu Specimen Lexicon
+            {ui.title}
           </h2>
-          <p className="text-sm text-slate-300/85 max-w-xl mt-2">
-            Core vocabulary returned by the optical scanner, preserving word-final half-u (
-            <span className="italic text-cyan-200">kuṭru ugāro</span>) and vowel harmony.
-          </p>
         </div>
-        <LanguageSelector
-          selectedLanguage={selectedLanguage}
-          onSelectLanguage={onSelectLanguage}
-          layoutGroupId="lexicon-lang-pill"
-        />
+        <p className="text-sm text-slate-300/85 max-w-md">
+          {ui.subtitlePrefix}
+          <span className="italic text-cyan-200">{ui.subtitleTerm}</span>
+          {ui.subtitleSuffix}
+        </p>
       </div>
 
       <div className="bg-white/[0.04] backdrop-blur-2xl border border-white/10 shadow-2xl rounded-2xl overflow-hidden">
@@ -65,10 +63,10 @@ export const LexiconTab: React.FC<LexiconTabProps> = ({
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-white/10 bg-white/[0.03] text-xs font-medium uppercase tracking-wider text-slate-400">
-                <th className="py-4 px-5">Index</th>
-                <th className="py-4 px-5">Script Form</th>
-                <th className="py-4 px-5">Transliteration</th>
-                <th className="py-4 px-5">IPA</th>
+                <th className="py-4 px-5">{ui.colIndex}</th>
+                <th className="py-4 px-5">{ui.colScriptForm}</th>
+                <th className="py-4 px-5">{ui.colTransliteration}</th>
+                <th className="py-4 px-5">{ui.colIpa}</th>
                 {LANGUAGE_OPTIONS.map((opt) => {
                   const isLangActive = selectedLanguage === opt.id;
                   return (
@@ -80,7 +78,7 @@ export const LexiconTab: React.FC<LexiconTabProps> = ({
                           isLangActive ? opt.activeText : 'text-slate-400 hover:text-white'
                         }`}
                       >
-                        <span>{opt.label}</span>
+                        <span>{opt.nativeLabel}</span>
                         {isLangActive && (
                           <span className="w-1.5 h-1.5 rounded-full bg-cyan-300 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
                         )}
@@ -88,7 +86,7 @@ export const LexiconTab: React.FC<LexiconTabProps> = ({
                     </th>
                   );
                 })}
-                <th className="py-4 px-5 text-right">Pronunciation</th>
+                <th className="py-4 px-5 text-right">{ui.colPronunciation}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/10 text-sm">
@@ -166,7 +164,7 @@ export const LexiconTab: React.FC<LexiconTabProps> = ({
                             }`}
                         >
                           <Volume2 className="w-3.5 h-3.5" />
-                          <span>{isPlaying ? 'Playing' : 'Listen'}</span>
+                          <span>{isPlaying ? ui.playing : ui.listen}</span>
                         </button>
                       </div>
                     </td>
@@ -181,41 +179,24 @@ export const LexiconTab: React.FC<LexiconTabProps> = ({
   );
 };
 
-export const ScriptGuideTab: React.FC = () => {
-  const articles = [
-    {
-      kicker: '01 · Medium',
-      title: 'Palm-Leaf Tālēgara',
-      body: 'Traditionally incised with an iron stylus onto seasoned palmyra fronds and rubbed with charcoal oil. Preprocessing requires adaptive contrast thresholding to separate horizontal leaf fibers from rounded Tigalari ligatures.',
-      accent: 'hover:border-cyan-400/35',
-    },
-    {
-      kicker: '02 · Epigraphy',
-      title: 'Stone Kalbaruvu Inscriptions',
-      body: 'Laterite and granite inscriptions across Udupi and Mangaluru preserve royal grants and temple records. Raking light shadows shift character edges, making multi-scale deskewing essential before character segmentation.',
-      accent: 'hover:border-indigo-400/35',
-    },
-    {
-      kicker: '03 · Phonology',
-      title: 'Half-U & Vowel Harmony',
-      body: 'Authentic Tulu distinguishes word-final unrounded half-u in nīr (water) and ill (house) from rounded full-u in ūru (town), guiding accurate transliteration and speech synthesis.',
-      accent: 'hover:border-amber-400/35',
-    },
-  ];
+export const ScriptGuideTab: React.FC<{ selectedLanguage: TranslationLanguage }> = ({
+  selectedLanguage,
+}) => {
+  const ui = UI_TRANSLATIONS[selectedLanguage].guide;
 
   return (
     <div className="space-y-8">
       <div className="max-w-2xl">
         <p className="text-xs font-medium tracking-widest uppercase text-cyan-300/80">
-          Epigraphic Context
+          {ui.eyebrow}
         </p>
         <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-white mt-1.5">
-          Reading Tulu-Tigalari Manuscripts
+          {ui.title}
         </h2>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {articles.map((item, idx) => (
+        {ui.articles.map((item, idx) => (
           <motion.article
             key={item.kicker}
             initial={{ opacity: 0, y: 14 }}
@@ -233,7 +214,10 @@ export const ScriptGuideTab: React.FC = () => {
   );
 };
 
-export const ApiSpecTab: React.FC = () => {
+export const ApiSpecTab: React.FC<{ selectedLanguage: TranslationLanguage }> = ({
+  selectedLanguage,
+}) => {
+  const ui = UI_TRANSLATIONS[selectedLanguage].api;
   const [copiedBlock, setCopiedBlock] = useState<'frontend' | 'python' | null>(null);
 
   const frontendSnippet = `export async function scanManuscriptImage(imageSource: File | string): Promise<ScanResponse> {
@@ -282,27 +266,18 @@ async def scan_manuscript(file: UploadFile = File(...)):
     <div className="space-y-8">
       <div className="max-w-2xl">
         <p className="text-xs font-medium tracking-widest uppercase text-cyan-300/80">
-          Backend Extension Contract
+          {ui.eyebrow}
         </p>
         <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-white mt-1.5">
-          Plugging in Python FastAPI or Flask
+          {ui.title}
         </h2>
-        <p className="text-sm text-slate-300/90 leading-relaxed mt-2">
-          All scanning logic is isolated in{' '}
-          <span className="font-mono text-xs text-cyan-300">src/services/scanApi.ts</span> with the
-          typed <span className="font-mono text-xs text-cyan-300">ScanResponse</span> contract in{' '}
-          <span className="font-mono text-xs text-cyan-300">src/types/scanner.ts</span>. Swap the
-          simulated promise for a live <span className="font-mono text-xs">fetch()</span> call when
-          your Python server is ready.
-        </p>
+        <p className="text-sm text-slate-300/90 leading-relaxed mt-2">{ui.subtitle}</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white/[0.04] backdrop-blur-2xl border border-white/10 hover:border-white/20 transition-colors shadow-2xl rounded-2xl p-6">
           <div className="flex items-center justify-between pb-3 border-b border-white/10">
-            <h3 className="text-sm font-semibold text-white">
-              Frontend Hook (src/services/scanApi.ts)
-            </h3>
+            <h3 className="text-sm font-semibold text-white">{ui.frontendHookTitle}</h3>
             <button
               type="button"
               onClick={() => handleCopy('frontend', frontendSnippet)}
@@ -311,12 +286,12 @@ async def scan_manuscript(file: UploadFile = File(...)):
               {copiedBlock === 'frontend' ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-cyan-300" />
-                  <span className="text-cyan-200">Copied</span>
+                  <span className="text-cyan-200">{ui.copied}</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5" />
-                  <span>Copy</span>
+                  <span>{ui.copy}</span>
                 </>
               )}
             </button>
@@ -328,7 +303,7 @@ async def scan_manuscript(file: UploadFile = File(...)):
 
         <div className="bg-white/[0.04] backdrop-blur-2xl border border-white/10 hover:border-white/20 transition-colors shadow-2xl rounded-2xl p-6">
           <div className="flex items-center justify-between pb-3 border-b border-white/10">
-            <h3 className="text-sm font-semibold text-white">Python FastAPI /scan Endpoint</h3>
+            <h3 className="text-sm font-semibold text-white">{ui.pythonEndpointTitle}</h3>
             <button
               type="button"
               onClick={() => handleCopy('python', pythonSnippet)}
@@ -337,12 +312,12 @@ async def scan_manuscript(file: UploadFile = File(...)):
               {copiedBlock === 'python' ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-cyan-300" />
-                  <span className="text-cyan-200">Copied</span>
+                  <span className="text-cyan-200">{ui.copied}</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5" />
-                  <span>Copy</span>
+                  <span>{ui.copy}</span>
                 </>
               )}
             </button>
@@ -356,7 +331,7 @@ async def scan_manuscript(file: UploadFile = File(...)):
       {/* Live Contract Preview */}
       <div className="bg-white/[0.04] backdrop-blur-2xl border border-white/10 shadow-2xl rounded-2xl p-6">
         <div className="flex items-center justify-between pb-3 border-b border-white/10">
-          <h3 className="text-sm font-semibold text-white">Expected ScanResponse JSON Payload</h3>
+          <h3 className="text-sm font-semibold text-white">{ui.payloadTitle}</h3>
           <span className="text-xs font-mono text-cyan-300">application/json</span>
         </div>
         <pre className="mt-4 text-xs font-mono leading-relaxed text-cyan-100/90 overflow-x-auto bg-black/40 p-4 rounded-xl border border-white/10 max-h-72">
