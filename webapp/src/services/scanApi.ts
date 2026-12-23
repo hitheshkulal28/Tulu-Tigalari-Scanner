@@ -213,7 +213,7 @@ export function playMockPronunciation(
       window.speechSynthesis.cancel();
     }
     if (audioCtx && audioCtx.state !== 'closed') {
-      audioCtx.close().catch(() => {});
+      audioCtx.close().catch(() => { });
     }
   };
 }

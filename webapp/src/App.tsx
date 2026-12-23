@@ -8,6 +8,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ObsidianBackdrop } from './components/ObsidianBackdrop';
 import { ScannerWorkbench } from './components/ScannerWorkbench';
 import { ApiSpecTab, LexiconTab, ScriptGuideTab } from './components/TabViews';
+import { TranslationLanguage } from './types/scanner';
 
 type ActiveTab = 'scanner' | 'lexicon' | 'guide' | 'api';
 
@@ -21,6 +22,7 @@ const NAV_TABS: { id: ActiveTab; label: string }[] = [
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('scanner');
   const [selectedSampleId, setSelectedSampleId] = useState<string | null>('palm-leaf');
+  const [selectedLanguage, setSelectedLanguage] = useState<TranslationLanguage>('english');
   const [externalSampleTrigger, setExternalSampleTrigger] = useState(0);
 
   const handleLoadSampleFolio = () => {
@@ -133,10 +135,17 @@ export default function App() {
               <ScannerWorkbench
                 selectedSampleId={selectedSampleId}
                 onSelectSample={setSelectedSampleId}
+                selectedLanguage={selectedLanguage}
+                onSelectLanguage={setSelectedLanguage}
                 externalSampleTrigger={externalSampleTrigger}
               />
             )}
-            {activeTab === 'lexicon' && <LexiconTab />}
+            {activeTab === 'lexicon' && (
+              <LexiconTab
+                selectedLanguage={selectedLanguage}
+                onSelectLanguage={setSelectedLanguage}
+              />
+            )}
             {activeTab === 'guide' && <ScriptGuideTab />}
             {activeTab === 'api' && <ApiSpecTab />}
           </motion.div>

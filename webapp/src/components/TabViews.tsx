@@ -6,11 +6,20 @@ import {
   getWordTranslations,
   playMockPronunciation,
 } from '../services/scanApi';
-import { ScannedWord } from '../types/scanner';
+import { ScannedWord, TranslationLanguage } from '../types/scanner';
+import { LANGUAGE_OPTIONS, LanguageSelector } from './LanguageSelector';
 
 const EQ_MINI_HEIGHTS = [0.5, 0.9, 0.65, 1.0, 0.7];
 
-export const LexiconTab: React.FC = () => {
+interface LexiconTabProps {
+  selectedLanguage: TranslationLanguage;
+  onSelectLanguage: (lang: TranslationLanguage) => void;
+}
+
+export const LexiconTab: React.FC<LexiconTabProps> = ({
+  selectedLanguage,
+  onSelectLanguage,
+}) => {
   const [playingId, setPlayingId] = useState<string | null>(null);
   const stopAudioRef = useRef<(() => void) | null>(null);
 
@@ -31,7 +40,7 @@ export const LexiconTab: React.FC = () => {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <p className="text-xs font-medium tracking-widest uppercase text-cyan-300/80">
             Reference Corpus · Nēro Tuḷu Orthography
@@ -39,11 +48,16 @@ export const LexiconTab: React.FC = () => {
           <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-white mt-1.5">
             Mangaluru Tulu Specimen Lexicon
           </h2>
+          <p className="text-sm text-slate-300/85 max-w-xl mt-2">
+            Core vocabulary returned by the optical scanner, preserving word-final half-u (
+            <span className="italic text-cyan-200">kuṭru ugāro</span>) and vowel harmony.
+          </p>
         </div>
-        <p className="text-sm text-slate-300/85 max-w-md">
-          Core vocabulary returned by the optical scanner, preserving word-final half-u (
-          <span className="italic text-cyan-200">kuṭru ugāro</span>) and vowel harmony.
-        </p>
+        <LanguageSelector
+          selectedLanguage={selectedLanguage}
+          onSelectLanguage={onSelectLanguage}
+          layoutGroupId="lexicon-lang-pill"
+        />
       </div>
 
       <div className="bg-white/[0.04] backdrop-blur-2xl border border-white/10 shadow-2xl rounded-2xl overflow-hidden">
@@ -55,10 +69,25 @@ export const LexiconTab: React.FC = () => {
                 <th className="py-4 px-5">Script Form</th>
                 <th className="py-4 px-5">Transliteration</th>
                 <th className="py-4 px-5">IPA</th>
-                <th className="py-4 px-5">English</th>
-                <th className="py-4 px-5">Kannada</th>
-                <th className="py-4 px-5">Malayalam</th>
-                <th className="py-4 px-5">Tulu</th>
+                {LANGUAGE_OPTIONS.map((opt) => {
+                  const isLangActive = selectedLanguage === opt.id;
+                  return (
+                    <th key={opt.id} className="py-4 px-5">
+                      <button
+                        type="button"
+                        onClick={() => onSelectLanguage(opt.id)}
+                        className={`inline-flex items-center gap-1.5 uppercase tracking-wider transition-colors ${
+                          isLangActive ? opt.activeText : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        <span>{opt.label}</span>
+                        {isLangActive && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-cyan-300 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
+                        )}
+                      </button>
+                    </th>
+                  );
+                })}
                 <th className="py-4 px-5 text-right">Pronunciation</th>
               </tr>
             </thead>
@@ -92,27 +121,26 @@ export const LexiconTab: React.FC = () => {
                       {word.transliteration}
                     </td>
                     <td className="py-4 px-5 font-mono text-xs text-slate-300">{word.ipa}</td>
-                    <td className="py-4 px-5 font-medium text-amber-200 capitalize">
-                      {t.english}
-                    </td>
-                    <td
-                      className="py-4 px-5 text-lg font-medium text-cyan-200"
-                      style={{ fontFamily: 'var(--font-script)' }}
-                    >
-                      {t.kannada}
-                    </td>
-                    <td
-                      className="py-4 px-5 text-lg font-medium text-indigo-200"
-                      style={{ fontFamily: 'var(--font-script)' }}
-                    >
-                      {t.malayalam}
-                    </td>
-                    <td
-                      className="py-4 px-5 text-lg font-medium text-emerald-200"
-                      style={{ fontFamily: 'var(--font-script)' }}
-                    >
-                      {t.tulu}
-                    </td>
+                    {LANGUAGE_OPTIONS.map((opt) => {
+                      const isLangActive = selectedLanguage === opt.id;
+                      return (
+                        <td
+                          key={opt.id}
+                          className={`py-4 px-5 transition-colors ${
+                            isLangActive ? 'bg-white/[0.05]' : ''
+                          }`}
+                        >
+                          <span
+                            className={`${opt.scriptFont ? 'text-lg' : 'text-sm'} font-medium ${
+                              isLangActive ? opt.activeText : 'text-slate-300'
+                            } ${opt.id === 'english' ? 'capitalize' : ''}`}
+                            style={opt.scriptFont ? { fontFamily: 'var(--font-script)' } : undefined}
+                          >
+                            {t[opt.id]}
+                          </span>
+                        </td>
+                      );
+                    })}
                     <td className="py-4 px-5 text-right">
                       <div className="inline-flex items-center gap-3">
                         {isPlaying && (
@@ -132,11 +160,10 @@ export const LexiconTab: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handlePlayRow(word)}
-                          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-cyan-400 ${
-                            isPlaying
-                              ? 'bg-amber-300 text-slate-950 font-semibold'
-                              : 'bg-white/10 text-white border border-white/10 hover:bg-white/20'
-                          }`}
+                          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-cyan-400 ${isPlaying
+                            ? 'bg-amber-300 text-slate-950 font-semibold'
+                            : 'bg-white/10 text-white border border-white/10 hover:bg-white/20'
+                            }`}
                         >
                           <Volume2 className="w-3.5 h-3.5" />
                           <span>{isPlaying ? 'Playing' : 'Listen'}</span>
@@ -246,7 +273,7 @@ async def scan_manuscript(file: UploadFile = File(...)):
     }`;
 
   const handleCopy = (block: 'frontend' | 'python', text: string) => {
-    navigator.clipboard?.writeText(text).catch(() => {});
+    navigator.clipboard?.writeText(text).catch(() => { });
     setCopiedBlock(block);
     window.setTimeout(() => setCopiedBlock(null), 1600);
   };

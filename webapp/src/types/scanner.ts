@@ -1,5 +1,7 @@
 export type CaptureMode = 'upload' | 'camera';
 
+export type TranslationLanguage = 'english' | 'kannada' | 'malayalam' | 'tulu';
+
 export interface BoundingBox {
   x: number;
   y: number;

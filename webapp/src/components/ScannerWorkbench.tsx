@@ -17,12 +17,15 @@ import {
   playMockPronunciation,
   scanManuscriptImage,
 } from '../services/scanApi';
-import { CaptureMode, ScanResponse, ScannedWord } from '../types/scanner';
+import { CaptureMode, ScanResponse, ScannedWord, TranslationLanguage } from '../types/scanner';
+import { LANGUAGE_OPTIONS, LanguageSelector } from './LanguageSelector';
 import { TigalariGlyphSpecimen } from './TigalariGlyphSpecimen';
 
 interface ScannerWorkbenchProps {
   selectedSampleId: string | null;
   onSelectSample: (sampleId: string) => void;
+  selectedLanguage: TranslationLanguage;
+  onSelectLanguage: (lang: TranslationLanguage) => void;
   externalSampleTrigger: number;
 }
 
@@ -37,6 +40,8 @@ const EQ_BAR_HEIGHTS = [0.45, 0.85, 0.62, 1.0, 0.72, 0.92, 0.55, 0.88, 0.68, 0.9
 export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
   selectedSampleId,
   onSelectSample,
+  selectedLanguage,
+  onSelectLanguage,
   externalSampleTrigger,
 }) => {
   const [captureMode, setCaptureMode] = useState<CaptureMode>('upload');
@@ -135,7 +140,7 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
       requestAnimationFrame(() => {
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
-          videoRef.current.play().catch(() => {});
+          videoRef.current.play().catch(() => { });
         }
       });
     } catch {
@@ -274,8 +279,8 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
 
   return (
     <div className="space-y-8">
-      {/* Sleek Hero Intro */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      {/* Sleek Hero Intro + Stylish Translation Language Selector */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div className="max-w-2xl">
           <p className="text-xs font-medium tracking-widest uppercase text-cyan-300/80">
             Coastal Karnataka Epigraphy · Tigalari-Grantha OCR
@@ -289,13 +294,20 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
           </p>
         </div>
 
-        {scanResult && (
-          <div className="flex items-center gap-3 text-xs font-mono tabular-nums text-slate-300 shrink-0">
-            <span>{scanResult.words.length} tokens matched</span>
-            <span aria-hidden="true">·</span>
-            <span className="text-cyan-300">{scanResult.processingTimeMs} ms</span>
-          </div>
-        )}
+        <div className="flex flex-col items-start lg:items-end gap-2.5 shrink-0">
+          <LanguageSelector
+            selectedLanguage={selectedLanguage}
+            onSelectLanguage={onSelectLanguage}
+            layoutGroupId="scanner-lang-pill"
+          />
+          {scanResult && (
+            <div className="flex items-center gap-3 text-xs font-mono tabular-nums text-slate-300">
+              <span>{scanResult.words.length} tokens matched</span>
+              <span aria-hidden="true">·</span>
+              <span className="text-cyan-300">{scanResult.processingTimeMs} ms</span>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Asymmetric Bento-Grid Workbench */}
@@ -321,11 +333,10 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                 role="tab"
                 aria-selected={captureMode === 'upload'}
                 onClick={() => handleModeSwitch('upload')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-cyan-400 ${
-                  captureMode === 'upload'
-                    ? 'bg-white/15 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white'
-                }`}
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-cyan-400 ${captureMode === 'upload'
+                  ? 'bg-white/15 text-white shadow-sm'
+                  : 'text-slate-400 hover:text-white'
+                  }`}
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>Upload Image</span>
@@ -335,11 +346,10 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                 role="tab"
                 aria-selected={captureMode === 'camera'}
                 onClick={() => handleModeSwitch('camera')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-cyan-400 ${
-                  captureMode === 'camera'
-                    ? 'bg-white/15 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white'
-                }`}
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-cyan-400 ${captureMode === 'camera'
+                  ? 'bg-white/15 text-white shadow-sm'
+                  : 'text-slate-400 hover:text-white'
+                  }`}
               >
                 <Camera className="w-3.5 h-3.5" />
                 <span>Live Camera</span>
@@ -408,9 +418,8 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                       src={previewUrl}
                       alt={imageLabel || 'Uploaded Tulu-Tigalari manuscript preview'}
                       referrerPolicy="no-referrer"
-                      className={`w-full h-full object-cover transition-transform duration-500 ${
-                        isScanning ? 'scale-[1.01] brightness-90' : ''
-                      }`}
+                      className={`w-full h-full object-cover transition-transform duration-500 ${isScanning ? 'scale-[1.01] brightness-90' : ''
+                        }`}
                     />
 
                     {/* Live Scanning Overlay: Neon Laser Sweep + Pulsing Corner Brackets + Step Ticker */}
@@ -495,21 +504,18 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                               height: `${word.boundingBox.height}%`,
                             }}
                             aria-label={`Select detected word ${word.transliteration} (${t.english})`}
-                            className={`group/bbox absolute rounded-lg transition-all duration-200 focus-visible:outline-2 focus-visible:outline-cyan-300 ${
-                              isFocused
-                                ? 'border-2 border-cyan-300 bg-cyan-400/20 shadow-[0_0_24px_rgba(34,211,238,0.6)]'
-                                : 'border border-white/60 bg-white/10 hover:border-cyan-300 hover:bg-cyan-400/20 hover:shadow-[0_0_20px_rgba(34,211,238,0.5)]'
-                            }`}
+                            className={`group/bbox absolute rounded-lg transition-all duration-200 focus-visible:outline-2 focus-visible:outline-cyan-300 ${isFocused
+                              ? 'border-2 border-cyan-300 bg-cyan-400/20 shadow-[0_0_24px_rgba(34,211,238,0.6)]'
+                              : 'border border-white/60 bg-white/10 hover:border-cyan-300 hover:bg-cyan-400/20 hover:shadow-[0_0_20px_rgba(34,211,238,0.5)]'
+                              }`}
                           >
                             <span
-                              className={`pointer-events-none absolute -top-6 left-0 px-2 py-0.5 rounded text-[11px] font-mono whitespace-nowrap transition-opacity ${
-                                isFocused
-                                  ? 'opacity-100 bg-cyan-300 text-slate-950 font-semibold shadow-md'
-                                  : 'opacity-0 group-hover/bbox:opacity-100 bg-[#07090e]/90 text-cyan-200 border border-cyan-400/30'
-                              }`}
+                              className={`pointer-events-none absolute -top-6 left-0 px-2 py-0.5 rounded text-[11px] font-mono whitespace-nowrap transition-opacity ${isFocused
+                                ? 'opacity-100 bg-cyan-300 text-slate-950 font-semibold shadow-md'
+                                : 'opacity-0 group-hover/bbox:opacity-100 bg-[#07090e]/90 text-cyan-200 border border-cyan-400/30'
+                                }`}
                             >
-                              {word.indexLabel} · {word.transliteration} · {t.english} / {t.kannada} /{' '}
-                              {t.malayalam} / {t.tulu}
+                              {word.indexLabel} · {word.transliteration} · {t[selectedLanguage]}
                             </span>
                           </motion.button>
                         );
@@ -543,11 +549,10 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                         fileInputRef.current?.click();
                       }
                     }}
-                    className={`aspect-video min-h-[300px] w-full rounded-xl border-2 border-dashed flex flex-col items-center justify-center p-6 text-center cursor-pointer transition-all ${
-                      isDragging
-                        ? 'border-cyan-400 bg-cyan-400/10 shadow-[inset_0_0_32px_rgba(34,211,238,0.12)]'
-                        : 'border-white/15 bg-black/25 hover:border-white/30 hover:bg-white/[0.03]'
-                    }`}
+                    className={`aspect-video min-h-[300px] w-full rounded-xl border-2 border-dashed flex flex-col items-center justify-center p-6 text-center cursor-pointer transition-all ${isDragging
+                      ? 'border-cyan-400 bg-cyan-400/10 shadow-[inset_0_0_32px_rgba(34,211,238,0.12)]'
+                      : 'border-white/15 bg-black/25 hover:border-white/30 hover:bg-white/[0.03]'
+                      }`}
                   >
                     <Upload className="w-7 h-7 text-cyan-300 mb-3" />
                     <p className="text-sm font-medium text-white">
@@ -602,11 +607,10 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                       key={sample.id}
                       type="button"
                       onClick={() => handleChooseSample(sample.id)}
-                      className={`flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all focus-visible:outline-2 focus-visible:outline-cyan-400 ${
-                        isSelected
-                          ? 'border-cyan-400/50 bg-cyan-400/10 shadow-[0_0_20px_rgba(34,211,238,0.12)]'
-                          : 'border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]'
-                      }`}
+                      className={`flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all focus-visible:outline-2 focus-visible:outline-cyan-400 ${isSelected
+                        ? 'border-cyan-400/50 bg-cyan-400/10 shadow-[0_0_20px_rgba(34,211,238,0.12)]'
+                        : 'border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]'
+                        }`}
                     >
                       <img
                         src={sample.imageUrl}
@@ -717,6 +721,9 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                   {scanResult.words.map((word, index) => {
                     const isActive = word.id === activeWord.id;
                     const t = getWordTranslations(word);
+                    const activeLangMeta =
+                      LANGUAGE_OPTIONS.find((opt) => opt.id === selectedLanguage) ??
+                      LANGUAGE_OPTIONS[0];
                     return (
                       <motion.button
                         key={word.id}
@@ -746,11 +753,31 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                         <p className="font-serif text-xl font-semibold text-white mt-1 truncate">
                           {word.transliteration}
                         </p>
-                        <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px] leading-tight">
-                          <span className="text-amber-200 truncate capitalize">EN: {t.english}</span>
-                          <span className="text-cyan-200 truncate">KN: {t.kannada}</span>
-                          <span className="text-indigo-200 truncate">ML: {t.malayalam}</span>
-                          <span className="text-emerald-200 truncate">TUL: {t.tulu}</span>
+                        <p
+                          className={`text-sm font-medium mt-0.5 truncate ${activeLangMeta.activeText} ${
+                            selectedLanguage === 'english' ? 'capitalize' : ''
+                          }`}
+                          style={
+                            activeLangMeta.scriptFont
+                              ? { fontFamily: 'var(--font-script)' }
+                              : undefined
+                          }
+                        >
+                          {t[selectedLanguage]}
+                        </p>
+                        <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px] leading-tight text-slate-400">
+                          <span className={`truncate capitalize ${selectedLanguage === 'english' ? 'text-amber-200 font-semibold' : ''}`}>
+                            EN: {t.english}
+                          </span>
+                          <span className={`truncate ${selectedLanguage === 'kannada' ? 'text-cyan-200 font-semibold' : ''}`}>
+                            KN: {t.kannada}
+                          </span>
+                          <span className={`truncate ${selectedLanguage === 'malayalam' ? 'text-indigo-200 font-semibold' : ''}`}>
+                            ML: {t.malayalam}
+                          </span>
+                          <span className={`truncate ${selectedLanguage === 'tulu' ? 'text-emerald-200 font-semibold' : ''}`}>
+                            TUL: {t.tulu}
+                          </span>
                         </div>
                       </motion.button>
                     );
@@ -781,60 +808,104 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                     />
 
                     <div className="mt-5 pb-5 border-b border-white/10 space-y-4">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <div>
-                          <p className="text-[11px] font-medium uppercase tracking-widest text-slate-400">
-                            Transliteration
-                          </p>
-                          <p className="font-serif text-4xl font-semibold text-white mt-1">
-                            {activeWord.transliteration}
-                          </p>
-                        </div>
-                        <div className="text-left sm:text-right">
-                          <p className="text-xs font-mono text-cyan-300/90">
-                            IPA {activeWord.ipa}
-                          </p>
-                          <p className="text-xs text-slate-400 mt-1">{activeWord.lexicalCategory}</p>
-                        </div>
-                      </div>
+                      {(() => {
+                        const t = getWordTranslations(activeWord);
+                        const activeLangMeta =
+                          LANGUAGE_OPTIONS.find((opt) => opt.id === selectedLanguage) ??
+                          LANGUAGE_OPTIONS[0];
+                        return (
+                          <>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                              <div>
+                                <p className="text-[11px] font-medium uppercase tracking-widest text-slate-400">
+                                  Transliteration
+                                </p>
+                                <p className="font-serif text-4xl font-semibold text-white mt-1">
+                                  {activeWord.transliteration}
+                                </p>
+                                <p className="text-xs font-mono text-cyan-300/90 mt-1">
+                                  IPA {activeWord.ipa}
+                                </p>
+                              </div>
 
-                      {/* 4-Language Translation Grid */}
-                      <div>
-                        <p className="text-[11px] font-medium uppercase tracking-widest text-slate-400 mb-2">
-                          4-Language Translations
-                        </p>
-                        {(() => {
-                          const t = getWordTranslations(activeWord);
-                          const items = [
-                            { lang: 'English', value: t.english, color: 'text-amber-200', capitalize: true },
-                            { lang: 'Kannada · ಕನ್ನಡ', value: t.kannada, color: 'text-cyan-200', script: true },
-                            { lang: 'Malayalam · മലയാളം', value: t.malayalam, color: 'text-indigo-200', script: true },
-                            { lang: 'Tulu · ತುಳು', value: t.tulu, color: 'text-emerald-200', script: true },
-                          ];
-                          return (
-                            <div className="grid grid-cols-2 gap-2.5">
-                              {items.map((item) => (
-                                <div
-                                  key={item.lang}
-                                  className="px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/10"
-                                >
-                                  <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
-                                    {item.lang}
-                                  </p>
-                                  <p
-                                    className={`text-lg font-semibold mt-0.5 ${item.color} ${
-                                      item.capitalize ? 'capitalize' : ''
+                              <div>
+                                <p className="text-[11px] font-medium uppercase tracking-widest text-slate-400">
+                                  {activeLangMeta.label} Translation
+                                </p>
+                                <AnimatePresence mode="wait">
+                                  <motion.p
+                                    key={`${activeWord.id}-${selectedLanguage}`}
+                                    initial={{ opacity: 0, y: 6 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -6 }}
+                                    transition={{ duration: 0.16 }}
+                                    className={`text-3xl sm:text-4xl font-semibold mt-1 ${activeLangMeta.activeText} ${
+                                      selectedLanguage === 'english' ? 'font-serif capitalize' : ''
                                     }`}
-                                    style={item.script ? { fontFamily: 'var(--font-script)' } : undefined}
+                                    style={
+                                      activeLangMeta.scriptFont
+                                        ? { fontFamily: 'var(--font-script)' }
+                                        : undefined
+                                    }
                                   >
-                                    {item.value}
-                                  </p>
-                                </div>
-                              ))}
+                                    {t[selectedLanguage]}
+                                  </motion.p>
+                                </AnimatePresence>
+                                <p className="text-xs text-slate-400 mt-1">
+                                  {activeWord.lexicalCategory}
+                                </p>
+                              </div>
                             </div>
-                          );
-                        })()}
-                      </div>
+
+                            {/* Interactive 4-Language Selector Grid */}
+                            <div>
+                              <p className="text-[11px] font-medium uppercase tracking-widest text-slate-400 mb-2">
+                                Select Translation Language
+                              </p>
+                              <div className="grid grid-cols-2 gap-2.5">
+                                {LANGUAGE_OPTIONS.map((opt) => {
+                                  const isLangActive = selectedLanguage === opt.id;
+                                  return (
+                                    <motion.button
+                                      key={opt.id}
+                                      type="button"
+                                      whileHover={{ y: -1 }}
+                                      whileTap={{ scale: 0.98 }}
+                                      onClick={() => onSelectLanguage(opt.id)}
+                                      className={`px-3.5 py-2.5 rounded-xl border text-left transition-all focus-visible:outline-2 focus-visible:outline-cyan-400 ${
+                                        isLangActive
+                                          ? opt.activeBg
+                                          : 'bg-white/[0.03] border-white/10 hover:border-white/25 hover:bg-white/[0.06]'
+                                      }`}
+                                    >
+                                      <div className="flex items-center justify-between">
+                                        <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                                          {opt.label} · {opt.nativeLabel}
+                                        </p>
+                                        {isLangActive && (
+                                          <span className="w-1.5 h-1.5 rounded-full bg-cyan-300 shadow-[0_0_8px_rgba(34,211,238,0.9)]" />
+                                        )}
+                                      </div>
+                                      <p
+                                        className={`text-lg font-semibold mt-0.5 ${opt.activeText} ${
+                                          opt.id === 'english' ? 'capitalize' : ''
+                                        }`}
+                                        style={
+                                          opt.scriptFont
+                                            ? { fontFamily: 'var(--font-script)' }
+                                            : undefined
+                                        }
+                                      >
+                                        {t[opt.id]}
+                                      </p>
+                                    </motion.button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          </>
+                        );
+                      })()}
                     </div>
 
                     <div className="mt-4">
@@ -858,11 +929,10 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                   <button
                     type="button"
                     onClick={() => handleToggleAudio(activeWord)}
-                    className={`inline-flex items-center gap-2.5 px-5 py-2.5 text-sm font-semibold rounded-xl transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-cyan-300 ${
-                      playingWordId === activeWord.id
-                        ? 'bg-amber-300 text-slate-950 shadow-[0_0_24px_rgba(251,191,36,0.4)]'
-                        : 'bg-white/10 text-white border border-white/15 hover:bg-white/20'
-                    }`}
+                    className={`inline-flex items-center gap-2.5 px-5 py-2.5 text-sm font-semibold rounded-xl transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-cyan-300 ${playingWordId === activeWord.id
+                      ? 'bg-amber-300 text-slate-950 shadow-[0_0_24px_rgba(251,191,36,0.4)]'
+                      : 'bg-white/10 text-white border border-white/15 hover:bg-white/20'
+                      }`}
                   >
                     <Volume2 className="w-4 h-4" />
                     <span>
@@ -888,11 +958,10 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                               animationDelay: `${idx * 65}ms`,
                               transform: isPlaying ? undefined : 'scaleY(0.28)',
                             }}
-                            className={`w-1 rounded-full transition-colors duration-200 ${
-                              isPlaying
-                                ? 'eq-bar-active bg-gradient-to-t from-cyan-400 to-amber-300'
-                                : 'bg-white/25'
-                            }`}
+                            className={`w-1 rounded-full transition-colors duration-200 ${isPlaying
+                              ? 'eq-bar-active bg-gradient-to-t from-cyan-400 to-amber-300'
+                              : 'bg-white/25'
+                              }`}
                           />
                         );
                       })}
