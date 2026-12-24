@@ -713,11 +713,10 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                         }}
                         whileHover={{ y: -2 }}
                         onClick={() => setActiveWordId(word.id)}
-                        className={`p-3 rounded-xl border text-left transition-all focus-visible:outline-2 focus-visible:outline-cyan-400 ${
-                          isActive
-                            ? 'bg-cyan-400/15 border-cyan-300/60 shadow-[0_0_20px_rgba(34,211,238,0.2)]'
-                            : 'bg-white/[0.03] border-white/10 hover:border-white/25 hover:bg-white/[0.06]'
-                        }`}
+                        className={`p-3 rounded-xl border text-left transition-all focus-visible:outline-2 focus-visible:outline-cyan-400 ${isActive
+                          ? 'bg-cyan-400/15 border-cyan-300/60 shadow-[0_0_20px_rgba(34,211,238,0.2)]'
+                          : 'bg-white/[0.03] border-white/10 hover:border-white/25 hover:bg-white/[0.06]'
+                          }`}
                       >
                         <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-400">
                           <span>{word.indexLabel}</span>
@@ -729,9 +728,8 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                           {word.transliteration}
                         </p>
                         <p
-                          className={`text-sm font-medium mt-0.5 truncate ${activeLangMeta.activeText} ${
-                            selectedLanguage === 'english' ? 'capitalize' : ''
-                          }`}
+                          className={`text-sm font-medium mt-0.5 truncate ${activeLangMeta.activeText} ${selectedLanguage === 'english' ? 'capitalize' : ''
+                            }`}
                           style={
                             activeLangMeta.scriptFont
                               ? { fontFamily: 'var(--font-script)' }
@@ -817,9 +815,8 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: -6 }}
                                     transition={{ duration: 0.16 }}
-                                    className={`text-3xl sm:text-4xl font-semibold mt-1 ${activeLangMeta.activeText} ${
-                                      selectedLanguage === 'english' ? 'font-serif capitalize' : ''
-                                    }`}
+                                    className={`text-3xl sm:text-4xl font-semibold mt-1 ${activeLangMeta.activeText} ${selectedLanguage === 'english' ? 'font-serif capitalize' : ''
+                                      }`}
                                     style={
                                       activeLangMeta.scriptFont
                                         ? { fontFamily: 'var(--font-script)' }
@@ -850,11 +847,10 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                                       whileHover={{ y: -1 }}
                                       whileTap={{ scale: 0.98 }}
                                       onClick={() => onSelectLanguage(opt.id)}
-                                      className={`px-3.5 py-2.5 rounded-xl border text-left transition-all focus-visible:outline-2 focus-visible:outline-cyan-400 ${
-                                        isLangActive
-                                          ? opt.activeBg
-                                          : 'bg-white/[0.03] border-white/10 hover:border-white/25 hover:bg-white/[0.06]'
-                                      }`}
+                                      className={`px-3.5 py-2.5 rounded-xl border text-left transition-all focus-visible:outline-2 focus-visible:outline-cyan-400 ${isLangActive
+                                        ? opt.activeBg
+                                        : 'bg-white/[0.03] border-white/10 hover:border-white/25 hover:bg-white/[0.06]'
+                                        }`}
                                     >
                                       <div className="flex items-center justify-between">
                                         <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
@@ -865,9 +861,8 @@ export const ScannerWorkbench: React.FC<ScannerWorkbenchProps> = ({
                                         )}
                                       </div>
                                       <p
-                                        className={`text-lg font-semibold mt-0.5 ${opt.activeText} ${
-                                          opt.id === 'english' ? 'capitalize' : ''
-                                        }`}
+                                        className={`text-lg font-semibold mt-0.5 ${opt.activeText} ${opt.id === 'english' ? 'capitalize' : ''
+                                          }`}
                                         style={
                                           opt.scriptFont
                                             ? { fontFamily: 'var(--font-script)' }
